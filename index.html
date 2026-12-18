@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+
+<html lang="zh-TW">
+
+<head>
+
+<meta charset="UTF-8">
+
+<title>乒乓球遊戲</title>
+
+<style>
+
+body {
+
+  background: #17212b;
+
+  color: white;
+
+  text-align: center;
+
+  font-family: Arial;
+
+}
+
+canvas {
+
+  background: #16834a;
+
+  border: 4px solid white;
+
+  display: block;
+
+  margin: 20px auto;
+
+}
+
+button {
+
+  padding: 10px 25px;
+
+  font-size: 18px;
+
+  cursor: pointer;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>🏓 乒乓球遊戲</h1>
+
+<h2 id="score">玩家 0 : 0 電腦</h2>
+
+<canvas id="game" width="700" height="400"></canvas>
+
+<p>使用 ↑ ↓ 控制球拍</p>
+
+<button onclick="startGame()">開始遊戲</button>
+
+<script>
+
+const canvas = document.getElementById("game");
+
+const ctx = canvas.getContext("2d");
+
+let playerY = 160;
+
+let computerY = 160;
+
+let ballX = 350;
+
+let ballY = 200;
+
+let ballSpeedX = 5;
+
+let ballSpeedY = 3;
+
+let playerScore = 0;
+
+let computerScore = 0;
+
+let running = false;
+
+const paddleH = 80;
+
+const paddleW = 12;
+
+let keys = {};
+
+document.addEventListener("keydown", e => {
+
+  keys[e.key] = true;
+
+});
+
+document.addEventListener("keyup", e => {
+
+  keys[e.key] = false;
+
+});
+
+function startGame() {
+
+  playerScore = 0;
+
+  computerScore = 0;
+
+  resetBall();
+
+  running = true;
+
+}
+
+function resetBall() {
+
+  ballX = 350;
+
+  ballY = 200;
+
+  ballSpeedX = Math.random() > 0.5 ? 5 : -5;
+
+  ballSpeedY = 3;
+
+}
+
+function update() {
+
+  if (!running) return;
+
+  // 玩家控制
+
+  if (keys["ArrowUp"]) playerY -= 6;
+
+  if (keys["ArrowDown"]) playerY += 6;
+
+  playerY = Math.max(0, Math.min(320, playerY));
+
+  // 電腦控制
+
+  computerY += (ballY - (computerY + 40)) * 0.08;
+
+  computerY = Math.max(0, Math.min(320, computerY));
+
+  // 球移動
+
+  ballX += ballSpeedX;
+
+  ballY += ballSpeedY;
+
+  // 上下邊界反彈
+
+  if (ballY < 8 || ballY > 392) {
+
+    ballSpeedY *= -1;
+
+  }
+
+  // 玩家球拍碰撞
+
+  if (
+
+    ballX < 35 &&
+
+    ballY > playerY &&
+
+    ballY < playerY + paddleH
+
+  ) {
+
+    ballSpeedX = Math.abs(ballSpeedX) * 1.05;
+
+  }
+
+  // 電腦球拍碰撞
+
+  if (
+
+    ballX > 653 &&
+
+    ballY > computerY &&
+
+    ballY < computerY + paddleH
+
+  ) {
+
+    ballSpeedX = -Math.abs(ballSpeedX) * 1.05;
+
+  }
+
+  // 得分
+
+  if (ballX < 0) {
+
+    computerScore++;
+
+    resetBall();
+
+  }
+
+  if (ballX > 700) {
+
+    playerScore++;
+
+    resetBall();
+
+  }
+
+  document.getElementById("score").innerText =
+
+    `玩家 ${playerScore} : ${computerScore} 電腦`;
+
+}
+
+function draw() {
+
+  ctx.clearRect(0, 0, 700, 400);
+
+  // 中線
+
+  ctx.setLineDash([10, 10]);
+
+  ctx.strokeStyle = "white";
+
+  ctx.beginPath();
+
+  ctx.moveTo(350, 0);
+
+  ctx.lineTo(350, 400);
+
+  ctx.stroke();
+
+  ctx.setLineDash([]);
+
+  // 球拍
+
+  ctx.fillStyle = "white";
+
+  ctx.fillRect(20, playerY, paddleW, paddleH);
+
+  ctx.fillRect(668, computerY, paddleW, paddleH);
+
+  // 球
+
+  ctx.beginPath();
+
+  ctx.arc(ballX, ballY, 8, 0, Math.PI * 2);
+
+  ctx.fill();
+
+  if (!running) {
+
+    ctx.font = "30px Arial";
+
+    ctx.textAlign = "center";
+
+    ctx.fillText("按下開始遊戲", 350, 200);
+
+  }
+
+}
+
+function gameLoop() {
+
+  update();
+
+  draw();
+
+  requestAnimationFrame(gameLoop);
+
+}
+
+gameLoop();
+
+</script>
+
+</body>
+
+</html>
